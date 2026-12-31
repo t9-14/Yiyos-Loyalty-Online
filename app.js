@@ -24,3 +24,5 @@ if(match){
  el('refresh').onclick=load;load();window.addEventListener('online',load);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 }else{say(initialHash?'Invalid card link. Ask the cashier for your personal QR.':'No card selected yet.');}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+// A scanned QR can reuse an already-open tab and change only the URL fragment.
+window.addEventListener('hashchange',()=>location.reload());

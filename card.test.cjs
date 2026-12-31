@@ -4,11 +4,11 @@ const HASH='#card=AABBCCDDEEFF&key='+('ab'.repeat(16)),BASE='https://t9-14.githu
 const key='yiyo:customer-card:v1';
 function boot({hash='',memory={},result=null,offline=false}={}){
  const els={};for(const m of html.matchAll(/id="([^"]+)"/g))els[m[1]]={hidden:false,textContent:'',setAttribute(){}};
- let requests=0,loc={hash,href:BASE+hash};
+ let requests=0,loc={hash,href:BASE+hash,reload(){loc.reloaded=true;}},callbacks={};
  let localStorage={getItem:k=>memory[k]??null,setItem:(k,v)=>memory[k]=v,removeItem:k=>delete memory[k]};
- const window={YIYO_CONFIG:{supabaseUrl:'https://test.supabase.co',publishableKey:'sb_publishable_'+('A'.repeat(20)),customerUrl:BASE},addEventListener(){}};
+ const window={YIYO_CONFIG:{supabaseUrl:'https://test.supabase.co',publishableKey:'sb_publishable_'+('A'.repeat(20)),customerUrl:BASE},addEventListener:(name,fn)=>callbacks[name]=fn};
  const context={window,location:loc,localStorage,history:{replaceState:(_,__,v)=>{loc.hash=v.includes('#')?'#'+v.split('#')[1]:'';loc.href=v;}},document:{getElementById:id=>els[id],addEventListener(){},hidden:false},qrcode:qr,navigator:{},fetch:async()=>{requests++;if(offline)throw Error('offline');return {ok:true,json:async()=>result};},AbortController,setTimeout,clearTimeout,Date,URL,confirm:()=>true};
- vm.runInNewContext(js,context);return {els,memory,loc,requests:()=>requests};
+ vm.runInNewContext(js,context);return {els,memory,loc,callbacks,requests:()=>requests};
 }
 const settle=()=>new Promise(r=>setImmediate(r));
 test('card is saved only on explicit request and can reopen without a QR scan',async()=>{
@@ -36,3 +36,5 @@ test('offline cache never handles API or other origin requests and only precache
  callbacks.fetch({request:{method:'POST',url:'https://test.supabase.co/rest/v1/rpc/loyalty_card'},respondWith:()=>assert.fail('API response must not be cached')});
  callbacks.fetch({request:{method:'GET',url:BASE,mode:'navigate'},respondWith:p=>response=p});assert.equal((await response).cached,true);
 });
+
+test('scanning a card into an already open browser tab reloads the new fragment',()=>{const a=boot();a.loc.hash=HASH;a.callbacks.hashchange();assert.equal(a.loc.reloaded,true);});

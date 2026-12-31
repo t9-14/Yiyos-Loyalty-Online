@@ -1,5 +1,5 @@
 'use strict';
-const name='yiyo-customer-shell-v2',files=['./','./index.html','./style.css','./config.js','./offline-qr.js','./app.js','./manifest.webmanifest','./loyalty-icon.png','./loyalty-icon-512.png'];
+const name='yiyo-customer-shell-v3',files=['./','./index.html','./style.css','./config.js','./offline-qr.js','./app.js','./manifest.webmanifest','./loyalty-icon.png','./loyalty-icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(name).then(cache=>cache.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('yiyo-customer-shell-')&&k!==name).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
