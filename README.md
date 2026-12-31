@@ -6,3 +6,9 @@ A paid order earns at most one stamp per customer per Philippine calendar day; t
 
 The separate Android cashier repository contains the shared ledger; backend schema and deployment instructions are available with the connected source package. GitHub Pages serves this folder as a static site.
 
+
+## Customer experience
+
+Open the personal QR link once, then choose **Save card on this phone** to reopen the same card from the website in that browser. **Save QR image** keeps a scannable image for no-data visits. The customer may also add the website to their home screen using their browser. The public app shell is cached for offline opening after a successful online visit; the balance is fetched online only, and no fake balance is shown. The saved private link can be forgotten at any time. No staff credentials or customer balances are cached by the service worker.
+
+Run `node --test card.test.cjs` for customer saved-card, invalid-link, server balance and offline public-shell checks.
