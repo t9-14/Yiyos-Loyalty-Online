@@ -14,8 +14,8 @@ const settle=()=>new Promise(r=>setImmediate(r));
 test('card is saved only on explicit request and can reopen without a QR scan',async()=>{
  const a=boot({hash:HASH});await settle();assert.equal(a.memory[key],undefined);
  assert.equal(a.els.saveCard.hidden,false);a.els.saveCard.onclick();assert.equal(a.memory[key],HASH);
- const b=boot({memory:a.memory,offline:true});await settle();assert.equal(b.els.card.hidden,false);assert.equal(b.els.cardId.textContent,'AABBCCDDEEFF');assert.match(b.els.qr.src,/^data:image\/gif/);assert.match(b.els.status.textContent,/unable to connect/i);
- assert.match(b.els.count.textContent,/not yet available/i);
+ const b=boot({memory:a.memory,offline:true});await settle();assert.equal(b.els.card.hidden,false);assert.equal(b.els.cardId.textContent,'AABBCCDDEEFF');assert.match(b.els.qr.src,/^data:image\/gif/);assert.match(b.els.status.textContent,/offline/i);
+ assert.equal(b.els.count.textContent,'Balance pending');
  b.els.forgetCard.onclick();assert.equal(b.memory[key],undefined);
 });
 test('malformed explicit link does not reopen an unrelated saved card',()=>{
@@ -23,7 +23,7 @@ test('malformed explicit link does not reopen an unrelated saved card',()=>{
 });
 test('valid synced balance and daily-stamp status, not a mock balance',async()=>{
  const a=boot({hash:HASH,result:{card_id:'AABBCCDDEEFF',stamps:1,target:10,label:'One eligible drink',synced_at:'2026-12-31T00:00:00Z'}});await settle();
- assert.equal(a.els.count.textContent,'1 of 10 stamps');assert.match(a.els.rewardText.textContent,/daily stamps/);
+ assert.equal(a.els.count.textContent,'1 of 10 stamps');assert.equal(a.els.rewardText.textContent,'');assert.equal(a.els.status.textContent,'');
  assert.match(a.els.saveQr.href,/^data:image\/gif/);
 });
 test('offline cache never handles API or other origin requests and only precaches public shell',async()=>{
@@ -38,3 +38,17 @@ test('offline cache never handles API or other origin requests and only precache
 });
 
 test('scanning a card into an already open browser tab reloads the new fragment',()=>{const a=boot();a.loc.hash=HASH;a.callbacks.hashchange();assert.equal(a.loc.reloaded,true);});
+
+test('first sync uses one compact status while retaining the QR',async()=>{
+ const a=boot({hash:HASH});await settle();
+ assert.equal(a.els.count.textContent,'Balance pending');
+ assert.equal(a.els.rewardBox.hidden,true);
+ assert.equal(a.els.status.textContent,'Waiting for cashier sync.');
+ assert.match(a.els.qr.src,/^data:image\/gif/);
+});
+test('reward-ready balance still shows clear redemption guidance',async()=>{
+ const a=boot({hash:HASH,result:{card_id:'AABBCCDDEEFF',stamps:10,target:10,label:'One eligible drink',synced_at:'2026-12-31T00:00:00Z'}});await settle();
+ assert.equal(a.els.rewardBox.hidden,false);
+ assert.equal(a.els.rewardTitle.textContent,'Reward ready');
+ assert.match(a.els.rewardText.textContent,/One eligible drink/);
+});

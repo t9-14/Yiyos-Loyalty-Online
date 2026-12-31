@@ -7,3 +7,30 @@
 
 .qrbox img{width:220px;height:220px}.stamp{max-width:none}.stamp svg{width:52%;height:52%}.status{font-size:1.12rem}.status:empty{display:none}.badge{font-size:.75rem}.sync-note{font-size:.84rem;color:#354a65}.warning{background:#fff0c6;border-radius:12px;padding:10px}.qrbox strong{overflow-wrap:anywhere}.panel{padding:18px}
 .button{display:block;text-align:center;text-decoration:none;font:inherit;font-weight:740;min-height:46px;border:1px solid var(--ink);border-radius:11px;padding:10px 13px;color:var(--ink)}.button:focus-visible{outline:3px solid #96620a;outline-offset:3px}.link-button{background:transparent;color:var(--ink);text-decoration:underline;border:none}.qrbox .button{margin:4px 0 0}.sync-note{margin:9px 0}.reward{margin-bottom:10px}#savedNote{margin-top:8px}.badge{flex-shrink:0}
+
+/* Customer-first compact card: keep the existing café colors and accessible actions. */
+main{padding:14px 14px 28px}
+header{margin-bottom:12px}
+.panel{padding:16px}
+h1{font-size:clamp(1.75rem,7vw,2.4rem);line-height:1.08;margin:0 0 8px;letter-spacing:-.04em}
+.rules{margin:0 0 14px;font-size:.94rem;line-height:1.45}
+#count{font-size:1.4rem;font-weight:900;letter-spacing:-.03em}
+#stamps{margin:8px 0 12px;gap:7px}
+#stamps:empty,#rewardText:empty,#status:empty,#synced:empty,#savedNote:empty{display:none}
+.reward{padding:9px 12px;margin:8px 0 12px}
+.reward p{font-size:.9rem}
+.banner{font-size:.88rem;min-height:0;padding:8px 10px;margin:0 0 12px}
+.qrbox{margin:10px 0 0;padding:8px;gap:3px}
+.qrbox img{width:208px;height:208px;max-width:100%}
+.qrbox .note{font-size:.78rem}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.action-row>*{min-width:0}
+.sync-note{margin:8px 0 0;font-size:.78rem;text-align:center}
+#saveCard,#forgetCard{margin-top:8px}
+#savedNote,.footnote{font-size:.78rem;text-align:center;margin:5px 0 0}
+.footnote{margin-top:10px}
+@media(max-width:340px){main{padding-inline:10px}.panel{padding:12px}.badge{font-size:.7rem}.brand{font-size:1.1rem}.qrbox img{width:194px;height:194px}}
+/* The coffee-stamp grid already communicates progress; keep the native bar accessible. */
+#bar{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#stamps{justify-items:center;gap:6px}
+#stamps .stamp{width:46px;max-width:100%}
