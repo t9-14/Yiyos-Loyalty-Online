@@ -30,9 +30,9 @@ test('offline cache never handles API or other origin requests and only precache
  const callbacks={},cached=[];let response;
  const fake={registration:{scope:BASE},addEventListener:(name,fn)=>callbacks[name]=fn,skipWaiting:()=>Promise.resolve(),clients:{claim:()=>Promise.resolve()}};
  const cache={addAll:async(files)=>cached.push(...files),match:async()=>({cached:true})};
- vm.runInNewContext(fs.readFileSync(path.join(base,'sw.js'),'utf8'),{self:fake,caches:{open:async()=>cache,keys:async()=>[]},URL,fetch:async()=>{throw Error('offline')}});
+ vm.runInNewContext(fs.readFileSync(path.join(base,'sw.js'),'utf8'),{self:fake,caches:{open:async()=>cache,keys:async()=>[]},URL,Request,fetch:async()=>{throw Error('offline')}});
  let install;callbacks.install({waitUntil:p=>install=p});await install;
- assert.ok(cached.includes('./index.html'));assert.ok(!cached.some(x=>x.includes('supabase')||x.includes('#')));
+ assert.ok(cached.some(x=>x.url===BASE+'index.html'&&x.cache==='reload'));assert.ok(!cached.some(x=>x.url.includes('supabase')||x.url.includes('#')));
  callbacks.fetch({request:{method:'POST',url:'https://test.supabase.co/rest/v1/rpc/loyalty_card'},respondWith:()=>assert.fail('API response must not be cached')});
  callbacks.fetch({request:{method:'GET',url:BASE,mode:'navigate'},respondWith:p=>response=p});assert.equal((await response).cached,true);
 });
